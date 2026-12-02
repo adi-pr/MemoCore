@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 
 import type { SearchResult } from "@/lib/api/types"
-import { dedupeResults } from "@/lib/search"
+import { dedupeResults, fileUrl } from "@/lib/search"
+import { makeRepository } from "@/test/fixtures"
 
 function result(overrides: Partial<SearchResult> = {}): SearchResult {
   return {
@@ -42,5 +43,13 @@ describe("dedupeResults", () => {
     )
 
     expect(results).toHaveLength(2)
+  })
+})
+
+describe("fileUrl", () => {
+  it("links to the file on the default branch, escaping each segment", () => {
+    expect(
+      fileUrl(makeRepository({ default_branch: "release/1.0" }), "docs/a b.md"),
+    ).toBe("https://github.com/me/wiki/blob/release/1.0/docs/a%20b.md")
   })
 })

@@ -29,8 +29,11 @@ export function dedupeResults(
 
 /** A file on the repository's default branch on GitHub. */
 export function fileUrl(repository: Repository, filePath: string): string {
-  const path = filePath.split("/").map(encodeURIComponent).join("/")
-  const branch = encodeURIComponent(repository.default_branch)
+  const branch = encodeSegments(repository.default_branch)
 
-  return `${githubUrl(repository)}/blob/${branch}/${path}`
+  return `${githubUrl(repository)}/blob/${branch}/${encodeSegments(filePath)}`
+}
+
+function encodeSegments(path: string): string {
+  return path.split("/").map(encodeURIComponent).join("/")
 }
