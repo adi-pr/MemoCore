@@ -2,7 +2,8 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
-import { ALL_REPOSITORIES, ChatComposer } from "@/components/chat/chat-composer"
+import { ChatComposer } from "@/components/chat/chat-composer"
+import { ALL_REPOSITORIES } from "@/lib/repositories"
 
 function renderComposer(
   props: Partial<Parameters<typeof ChatComposer>[0]> = {},
@@ -14,7 +15,7 @@ function renderComposer(
   }
   render(
     <ChatComposer
-      repositories={[{ id: "repo-1", name: "wiki", fullName: "me/wiki" }]}
+      repositories={[{ id: "repo-1", fullName: "me/wiki" }]}
       scope={ALL_REPOSITORIES}
       busy={false}
       {...handlers}

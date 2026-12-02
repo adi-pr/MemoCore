@@ -22,10 +22,3 @@ export const chatDataSchemas = {
 }
 
 export type ChatMessage = UIMessage<never, { sources: ChatSource[] }>
-
-/** A repository the user can scope a question to. */
-export type ChatRepository = {
-  id: string
-  name: string
-  fullName: string
-}

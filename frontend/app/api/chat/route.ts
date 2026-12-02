@@ -12,13 +12,13 @@ import { api } from "@/lib/api/client"
 import { unwrap } from "@/lib/api/errors"
 import {
   buildInstructions,
-  dedupeResults,
   latestUserText,
   toSources,
 } from "@/lib/chat/context"
 import { describeChatError, searchError } from "@/lib/chat/errors"
 import { chatDataSchemas, type ChatMessage } from "@/lib/chat/types"
 import { env } from "@/lib/env"
+import { dedupeResults } from "@/lib/search"
 import { chatModel } from "@/lib/llm"
 import { getUser } from "@/lib/session"
 

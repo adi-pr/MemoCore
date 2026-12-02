@@ -5,7 +5,7 @@ import { DefaultChatTransport } from "ai"
 import { RotateCcw, SquarePen } from "lucide-react"
 import { useState } from "react"
 
-import { ALL_REPOSITORIES, ChatComposer } from "@/components/chat/chat-composer"
+import { ChatComposer } from "@/components/chat/chat-composer"
 import { ChatMessage } from "@/components/chat/chat-message"
 import { PageHeader } from "@/components/shell/page-header"
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert"
@@ -19,17 +19,15 @@ import {
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller"
 import { chatErrorMessage } from "@/lib/chat/messages"
-import type {
-  ChatMessage as ChatMessageType,
-  ChatRepository,
-} from "@/lib/chat/types"
+import type { ChatMessage as ChatMessageType } from "@/lib/chat/types"
+import { ALL_REPOSITORIES, type RepositoryOption } from "@/lib/repositories"
 
 // Module-level so it isn't recreated on every render.
 const transport = new DefaultChatTransport<ChatMessageType>({
   api: "/api/chat",
 })
 
-export function Chat({ repositories }: { repositories: ChatRepository[] }) {
+export function Chat({ repositories }: { repositories: RepositoryOption[] }) {
   const [scope, setScope] = useState(ALL_REPOSITORIES)
   const {
     messages,

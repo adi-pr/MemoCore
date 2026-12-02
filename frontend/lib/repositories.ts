@@ -16,3 +16,24 @@ export function isSyncing(repository: Pick<Repository, "latest_sync_job">) {
   const status = repository.latest_sync_job?.status
   return status === "pending" || status === "running"
 }
+
+/** Value of the "All repositories" choice in repository pickers. */
+export const ALL_REPOSITORIES = "all"
+
+/** What a repository picker needs to show. */
+export type RepositoryOption = {
+  id: string
+  fullName: string
+}
+
+/** Active repositories as picker options. */
+export function toRepositoryOptions(
+  repositories: Repository[],
+): RepositoryOption[] {
+  return repositories
+    .filter((repository) => repository.is_active)
+    .map((repository) => ({
+      id: repository.id,
+      fullName: repository.full_name,
+    }))
+}

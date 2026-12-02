@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { githubUrl, isSyncing, sortRepositories } from "@/lib/repositories"
+import {
+  githubUrl,
+  isSyncing,
+  sortRepositories,
+  toRepositoryOptions,
+} from "@/lib/repositories"
 import { makeRepository, makeSyncJob } from "@/test/fixtures"
 
 describe("githubUrl", () => {
@@ -40,5 +45,16 @@ describe("isSyncing", () => {
     expect(withStatus("completed")).toBe(false)
     expect(withStatus("failed")).toBe(false)
     expect(isSyncing(makeRepository({ latest_sync_job: null }))).toBe(false)
+  })
+})
+
+describe("toRepositoryOptions", () => {
+  it("offers active repositories only", () => {
+    expect(
+      toRepositoryOptions([
+        makeRepository({ id: "a" }),
+        makeRepository({ id: "b", is_active: false }),
+      ]),
+    ).toEqual([{ id: "a", fullName: "me/wiki" }])
   })
 })

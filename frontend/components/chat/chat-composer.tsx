@@ -18,12 +18,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import type { ChatRepository } from "@/lib/chat/types"
-
-export const ALL_REPOSITORIES = "all"
+import { ALL_REPOSITORIES, type RepositoryOption } from "@/lib/repositories"
 
 type ChatComposerProps = {
-  repositories: ChatRepository[]
+  repositories: RepositoryOption[]
   scope: string
   onScopeChange: (scope: string) => void
   busy: boolean

@@ -1,7 +1,7 @@
 import type { Repository, SearchResult } from "@/lib/api/types"
 import { messageText } from "@/lib/chat/messages"
 import type { ChatMessage, ChatSource } from "@/lib/chat/types"
-import { githubUrl } from "@/lib/repositories"
+import { fileUrl } from "@/lib/search"
 
 const SNIPPET_LENGTH = 240
 
@@ -16,32 +16,6 @@ export function latestUserText(messages: ChatMessage[]): string {
   const message = messages.findLast((message) => message.role === "user")
 
   return message ? messageText(message).trim() : ""
-}
-
-/**
- * Drops repeated chunks, keeping the best-ranked copy, and returns at most
- * `limit` results. The backend keeps chunks from every synced commit, so an
- * unchanged file shows up once per commit.
- */
-export function dedupeResults(
-  results: SearchResult[],
-  limit: number,
-): SearchResult[] {
-  const seen = new Set<string>()
-  const unique: SearchResult[] = []
-
-  for (const result of results) {
-    const key = `${result.repository_id}\0${result.file_path}\0${result.content}`
-
-    if (seen.has(key)) continue
-
-    seen.add(key)
-    unique.push(result)
-
-    if (unique.length === limit) break
-  }
-
-  return unique
 }
 
 /** Numbers the search results as citable sources and links them to GitHub. */
@@ -71,13 +45,6 @@ export function toSources(
           : content,
     }
   })
-}
-
-function fileUrl(repository: Repository, filePath: string): string {
-  const path = filePath.split("/").map(encodeURIComponent).join("/")
-  const branch = encodeURIComponent(repository.default_branch)
-
-  return `${githubUrl(repository)}/blob/${branch}/${path}`
 }
 
 /** System instructions with the retrieved chunks as numbered sources. */

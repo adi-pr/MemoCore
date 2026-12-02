@@ -19,7 +19,7 @@ import {
 import { api } from "@/lib/api/client"
 import { ApiError, unwrap } from "@/lib/api/errors"
 import type { Repository } from "@/lib/api/types"
-import type { ChatRepository } from "@/lib/chat/types"
+import { toRepositoryOptions } from "@/lib/repositories"
 
 export const metadata: Metadata = { title: "Chat · MemoCore" }
 
@@ -50,13 +50,7 @@ async function ChatLoader() {
   }
 
   // Only what the picker needs crosses to the client.
-  const active: ChatRepository[] = repositories
-    .filter((repository) => repository.is_active)
-    .map((repository) => ({
-      id: repository.id,
-      name: repository.name,
-      fullName: repository.full_name,
-    }))
+  const active = toRepositoryOptions(repositories)
 
   if (active.length === 0) {
     return (

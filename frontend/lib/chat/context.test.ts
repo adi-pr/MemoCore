@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest"
 import type { SearchResult } from "@/lib/api/types"
 import {
   buildInstructions,
-  dedupeResults,
   latestUserText,
   toSources,
 } from "@/lib/chat/context"
@@ -94,33 +93,5 @@ describe("buildInstructions", () => {
     )
     expect(instructions).toContain("[2] README.md\nHi")
     expect(instructions).toMatch(/cite/i)
-  })
-})
-
-describe("dedupeResults", () => {
-  it("keeps the first copy of a chunk repeated across commits", () => {
-    const results = dedupeResults(
-      [
-        result({ chunk_id: "new" }),
-        result({ chunk_id: "old", repository_version_id: "v0" }),
-        result({ chunk_id: "other", content: "Something else." }),
-      ],
-      6,
-    )
-
-    expect(results.map((item) => item.chunk_id)).toEqual(["new", "other"])
-  })
-
-  it("stops at the limit", () => {
-    const results = dedupeResults(
-      [
-        result({ content: "a" }),
-        result({ content: "b" }),
-        result({ content: "c" }),
-      ],
-      2,
-    )
-
-    expect(results).toHaveLength(2)
   })
 })
