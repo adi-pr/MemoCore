@@ -3,6 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, status
 
 from app.db.repositories import sync_jobs as sync_job_store
+from app.db.repositories.repositories import get_repository
 
 from app.schema.sync_jobs import SyncJobResponse
 
@@ -19,6 +20,28 @@ router = APIRouter(
 def create_sync_job(
     repository_id: UUID,
 ):
+    repository = get_repository(repository_id)
+
+    if not repository:
+        raise HTTPException(
+            status_code=404,
+            detail="Repository not found",
+        )
+
+    if not repository.get("is_active", True):
+        raise HTTPException(
+            status_code=409,
+            detail="Reactivate the repository before syncing it",
+        )
+
+    latest_job = repository.get("latest_sync_job")
+
+    if latest_job and latest_job["status"] in ("pending", "running"):
+        raise HTTPException(
+            status_code=409,
+            detail="A sync is already queued or running",
+        )
+
     try:
         return sync_job_store.create_sync_job(
             repository_id
