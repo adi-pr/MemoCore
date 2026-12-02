@@ -1,5 +1,5 @@
 import type { Repository, SearchResult } from "@/lib/api/types"
-import { githubUrl } from "@/lib/repositories"
+import { ALL_REPOSITORIES, githubUrl } from "@/lib/repositories"
 
 /**
  * Drops repeated chunks, keeping the best-ranked copy, and returns at most
@@ -36,4 +36,22 @@ export function fileUrl(repository: Repository, filePath: string): string {
 
 function encodeSegments(path: string): string {
   return path.split("/").map(encodeURIComponent).join("/")
+}
+
+/** The query and repository filter from the search page's URL. */
+export function parseSearchParams(
+  params: Record<string, string | string[] | undefined>,
+): { query: string; repositoryId: string | null } {
+  const query = typeof params.q === "string" ? params.q.trim() : ""
+  const repository = params.repository
+
+  return {
+    query,
+    repositoryId:
+      typeof repository === "string" &&
+      repository !== "" &&
+      repository !== ALL_REPOSITORIES
+        ? repository
+        : null,
+  }
 }

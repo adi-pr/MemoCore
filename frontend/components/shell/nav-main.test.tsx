@@ -31,6 +31,10 @@ describe("NavMain", () => {
       "href",
       "/chat",
     )
+    expect(screen.getByRole("link", { name: "Search" })).toHaveAttribute(
+      "href",
+      "/search",
+    )
     expect(screen.getByRole("link", { name: "Repositories" })).toHaveAttribute(
       "href",
       "/repositories",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { SearchResult } from "@/lib/api/types"
-import { dedupeResults, fileUrl } from "@/lib/search"
+import { dedupeResults, fileUrl, parseSearchParams } from "@/lib/search"
 import { makeRepository } from "@/test/fixtures"
 
 function result(overrides: Partial<SearchResult> = {}): SearchResult {
@@ -51,5 +51,25 @@ describe("fileUrl", () => {
     expect(
       fileUrl(makeRepository({ default_branch: "release/1.0" }), "docs/a b.md"),
     ).toBe("https://github.com/me/wiki/blob/release/1.0/docs/a%20b.md")
+  })
+})
+
+describe("parseSearchParams", () => {
+  it("reads the trimmed query and repository", () => {
+    expect(parseSearchParams({ q: " deploy ", repository: "repo-1" })).toEqual({
+      query: "deploy",
+      repositoryId: "repo-1",
+    })
+  })
+
+  it("treats missing values and 'all' as no filter", () => {
+    expect(parseSearchParams({})).toEqual({ query: "", repositoryId: null })
+    expect(
+      parseSearchParams({ q: "x", repository: "all" }).repositoryId,
+    ).toBeNull()
+  })
+
+  it("ignores repeated parameters", () => {
+    expect(parseSearchParams({ q: ["a", "b"] }).query).toBe("")
   })
 })
