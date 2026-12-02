@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { formatRelativeTime, shortSha } from "@/lib/format"
+import { formatDuration, formatRelativeTime, shortSha } from "@/lib/format"
 
 const now = new Date("2026-10-04T12:00:00Z")
 
@@ -20,5 +20,18 @@ describe("formatRelativeTime", () => {
 describe("shortSha", () => {
   it("keeps the first seven characters", () => {
     expect(shortSha("abcdef1234567890")).toBe("abcdef1")
+  })
+})
+
+describe("formatDuration", () => {
+  const start = "2026-10-01T10:00:00Z"
+
+  it.each([
+    ["2026-10-01T10:00:45Z", "45s"],
+    ["2026-10-01T10:03:20Z", "3m 20s"],
+    ["2026-10-01T11:05:00Z", "1h 5m"],
+    ["2026-10-01T09:59:00Z", "0s"],
+  ])("formats %s", (end, expected) => {
+    expect(formatDuration(start, end)).toBe(expected)
   })
 })

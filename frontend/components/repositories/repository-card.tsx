@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { ExternalLink, GitBranch, GitCommitHorizontal } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
@@ -32,7 +33,12 @@ export function RepositoryCard({ repository, now }: RepositoryCardProps) {
     >
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          {repository.name}
+          <Link
+            href={`/repositories/${repository.id}`}
+            className="rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {repository.name}
+          </Link>
           {!repository.is_active && <Badge variant="outline">Inactive</Badge>}
         </CardTitle>
         <CardDescription>

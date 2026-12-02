@@ -7,6 +7,12 @@ import { ApiError, unwrap } from "@/lib/api/errors"
 import { isValidBranch, parseGitHubRepository } from "@/lib/github"
 import { requireUser } from "@/lib/session"
 
+/** Refreshes the list and the repository's own page. */
+function revalidateRepository(repositoryId: string) {
+  revalidatePath("/repositories")
+  revalidatePath(`/repositories/${repositoryId}`)
+}
+
 export type AddRepositoryState = {
   status: "idle" | "error" | "success"
   fieldErrors: { repository?: string; branch?: string }
@@ -127,7 +133,7 @@ export async function updateRepository(
     throw error
   }
 
-  revalidatePath("/repositories")
+  revalidateRepository(repositoryId)
 
   return { status: "success", fieldErrors: {}, formError: null }
 }
@@ -161,7 +167,7 @@ export async function setRepositoryActive(
     throw error
   }
 
-  revalidatePath("/repositories")
+  revalidateRepository(repositoryId)
 
   return { error: null }
 }
@@ -186,7 +192,7 @@ export async function syncRepository(
     throw error
   }
 
-  revalidatePath("/repositories")
+  revalidateRepository(repositoryId)
 
   return { error: null }
 }

@@ -143,6 +143,7 @@ describe("updateRepository", () => {
       body: { name: "Wiki", default_branch: "docs" },
     })
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/repositories")
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/repositories/repo-1")
     expect(state.status).toBe("success")
   })
 
@@ -214,6 +215,7 @@ describe("syncRepository", () => {
       { params: { path: { repository_id: "repo-1" } } },
     )
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/repositories")
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/repositories/repo-1")
   })
 
   it("returns backend errors", async () => {

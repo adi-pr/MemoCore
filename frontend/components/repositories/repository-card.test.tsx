@@ -19,7 +19,10 @@ describe("RepositoryCard", () => {
   it("shows the repository, branch and a GitHub link", () => {
     renderCard()
 
-    expect(screen.getByText("wiki")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "wiki" })).toHaveAttribute(
+      "href",
+      "/repositories/00000000-0000-0000-0000-000000000001",
+    )
     expect(screen.getByText("main")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: /me\/wiki/ })).toHaveAttribute(
       "href",
