@@ -20,3 +20,12 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: vi.fn(),
   })),
 })
+
+// jsdom has no ResizeObserver; Radix tooltips and popovers measure with it.
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+window.ResizeObserver ??= ResizeObserverStub

@@ -65,6 +65,17 @@ The browser never talks to Supabase. Sessions are cookies managed by `@supabase/
 - `requireUser()` in `lib/session.ts` verifies the user in pages and layouts. Server Actions that change data should call it too.
 - `supabaseAdmin` in `lib/supabase/server.ts` uses the secret key and bypasses row level security. Only use it after `requireUser()`.
 
+## Chat
+
+`POST /api/chat` (`app/api/chat/route.ts`) answers one question at a time:
+
+1. Searches the backend (`POST /search`) with the latest question, across all active repositories or the one picked in the composer.
+2. Drops chunks repeated across synced commits and keeps the top 6.
+3. Streams those as a `data-sources` part, so the UI can list and link them.
+4. Streams the answer from LM Studio, with the sources numbered in the system prompt so the model can cite them as `[1]`.
+
+When search finds nothing, it says so without calling the model. Errors are sent in the stream as readable messages (`lib/chat/errors.ts`). Conversations aren't saved yet.
+
 ## Components
 
 `components/ui` holds shadcn components and `components/ai-elements` holds AI Elements. Add more with `npx shadcn@latest add <name>` or `npx ai-elements@latest add <name>`.
