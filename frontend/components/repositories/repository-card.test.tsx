@@ -2,12 +2,17 @@ import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import { RepositoryCard } from "@/components/repositories/repository-card"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { makeRepository, makeSyncJob } from "@/test/fixtures"
 
 const now = new Date("2026-10-04T12:00:00Z")
 
 function renderCard(...args: Parameters<typeof makeRepository>) {
-  render(<RepositoryCard repository={makeRepository(...args)} now={now} />)
+  render(
+    <TooltipProvider>
+      <RepositoryCard repository={makeRepository(...args)} now={now} />
+    </TooltipProvider>,
+  )
 }
 
 describe("RepositoryCard", () => {

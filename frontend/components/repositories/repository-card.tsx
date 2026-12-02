@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { RepositoryActionsMenu } from "@/components/repositories/repository-actions-menu"
+import { SyncRepositoryButton } from "@/components/repositories/sync-repository-button"
 import { SyncStatusBadge } from "@/components/repositories/sync-status"
 import type { Repository, SyncJob } from "@/lib/api/types"
 import { formatDateTime, formatRelativeTime, shortSha } from "@/lib/format"
@@ -48,6 +49,7 @@ export function RepositoryCard({ repository, now }: RepositoryCardProps) {
         </CardDescription>
         <CardAction className="flex items-center gap-1">
           <SyncStatusBadge job={job} />
+          <SyncRepositoryButton repository={repository} />
           <RepositoryActionsMenu repository={repository} />
         </CardAction>
       </CardHeader>

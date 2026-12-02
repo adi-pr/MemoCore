@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { githubUrl, sortRepositories } from "@/lib/repositories"
-import { makeRepository } from "@/test/fixtures"
+import { githubUrl, isSyncing, sortRepositories } from "@/lib/repositories"
+import { makeRepository, makeSyncJob } from "@/test/fixtures"
 
 describe("githubUrl", () => {
   it("links to the repository on GitHub", () => {
@@ -26,5 +26,19 @@ describe("sortRepositories", () => {
       "a",
       "c",
     ])
+  })
+})
+
+describe("isSyncing", () => {
+  it("is true only while a sync is queued or running", () => {
+    const withStatus = (
+      status: "pending" | "running" | "completed" | "failed",
+    ) => isSyncing(makeRepository({ latest_sync_job: makeSyncJob({ status }) }))
+
+    expect(withStatus("pending")).toBe(true)
+    expect(withStatus("running")).toBe(true)
+    expect(withStatus("completed")).toBe(false)
+    expect(withStatus("failed")).toBe(false)
+    expect(isSyncing(makeRepository({ latest_sync_job: null }))).toBe(false)
   })
 })

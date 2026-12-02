@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
   addRepository,
   setRepositoryActive,
+  syncRepository,
   updateRepository,
 } from "@/lib/repository-actions"
 
@@ -200,5 +201,36 @@ describe("setRepositoryActive", () => {
       "NEXT_REDIRECT",
     )
     expect(mocks.DELETE).not.toHaveBeenCalled()
+  })
+})
+
+describe("syncRepository", () => {
+  it("queues a sync and refreshes the list", async () => {
+    mocks.POST.mockResolvedValue(respond(201, { id: "job-1" }))
+
+    expect(await syncRepository("repo-1")).toEqual({ error: null })
+    expect(mocks.POST).toHaveBeenCalledWith(
+      "/repositories/{repository_id}/sync",
+      { params: { path: { repository_id: "repo-1" } } },
+    )
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/repositories")
+  })
+
+  it("returns backend errors", async () => {
+    mocks.POST.mockResolvedValue(
+      respond(409, { detail: "A sync is already queued or running" }),
+    )
+
+    expect(await syncRepository("repo-1")).toEqual({
+      error: "A sync is already queued or running",
+    })
+    expect(mocks.revalidatePath).not.toHaveBeenCalled()
+  })
+
+  it("checks the session first", async () => {
+    mocks.requireUser.mockRejectedValue(new Error("NEXT_REDIRECT /sign-in"))
+
+    await expect(syncRepository("repo-1")).rejects.toThrow("NEXT_REDIRECT")
+    expect(mocks.POST).not.toHaveBeenCalled()
   })
 })

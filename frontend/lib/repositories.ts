@@ -10,3 +10,9 @@ export function sortRepositories(repositories: Repository[]): Repository[] {
     (a, b) => Number(b.is_active) - Number(a.is_active),
   )
 }
+
+/** True while the repository's latest sync is queued or in progress. */
+export function isSyncing(repository: Pick<Repository, "latest_sync_job">) {
+  const status = repository.latest_sync_job?.status
+  return status === "pending" || status === "running"
+}

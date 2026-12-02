@@ -165,3 +165,28 @@ export async function setRepositoryActive(
 
   return { error: null }
 }
+
+/** Queues a sync job; the worker picks it up and re-indexes the repository. */
+export async function syncRepository(
+  repositoryId: string,
+): Promise<{ error: string | null }> {
+  await requireUser()
+
+  try {
+    await unwrap(
+      api.POST("/repositories/{repository_id}/sync", {
+        params: { path: { repository_id: repositoryId } },
+      }),
+    )
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return { error: error.message }
+    }
+
+    throw error
+  }
+
+  revalidatePath("/repositories")
+
+  return { error: null }
+}
