@@ -1,0 +1,31 @@
+# Runs all of MemoCore with one command:
+#
+#   docker compose up -d --build
+#
+# The backend API and sync worker come from backend/docker-compose.yml;
+# this file adds the frontend. Supabase, Ollama and LM Studio run
+# elsewhere and are reached through the addresses in the env files.
+name: memo-core
+
+include:
+  - backend/docker-compose.yml
+
+services:
+  frontend:
+    build: ./frontend
+    image: memo-core-frontend
+    env_file: ./frontend/.env.local
+    environment:
+      # Inside Docker the backend is reached by its service name.
+      API_URL: http://api:8000
+      # localhost inside a container is the container itself, so LM Studio
+      # on this machine is reached through the Docker host.
+      LMSTUDIO_HOST: ${FRONTEND_LMSTUDIO_HOST:-http://host.docker.internal:1234}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

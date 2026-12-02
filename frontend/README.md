@@ -43,6 +43,12 @@ Server variables are validated with zod in `lib/env.ts` when the server starts (
 | `format` / `format:check` | Prettier                                                                                       |
 | `api:types`               | Generate `lib/api/schema.d.ts` from the backend code (no running server needed; requires `uv`) |
 
+## Docker
+
+The `Dockerfile` builds Next.js's standalone output (`output: "standalone"` in `next.config.ts`) into a small image that runs as a non-root user. The build needs no environment variables; they're passed when the container starts and validated then. `.dockerignore` keeps `.env*` files out of the image.
+
+To run it with the backend, use `docker compose up -d --build` from the repository root (see the [root README](../README.md#running-it)). That reads `.env.local` and points `API_URL` and `LMSTUDIO_HOST` at addresses that work from inside a container.
+
 ## Backend API
 
 `lib/api/client.ts` exports `api`, an `openapi-fetch` client typed from `lib/api/schema.d.ts`. It's server-only, so the browser never calls the backend directly. Wrap calls in `unwrap()` to get the data or an `ApiError` carrying the backend's message:
